@@ -36,8 +36,8 @@ importers:
         specifier: ^5.2.1
         version: 5.2.1(supports-color@5.5.0)
       google-auth-library:
-        specifier: ^11.3.4
-        version: 11.3.4(supports-color@5.5.0)
+        specifier: ^11.4.0
+        version: 11.4.0(supports-color@5.5.0)
       jsonwebtoken:
         specifier: ^9.0.3
         version: 9.0.3
@@ -45,8 +45,8 @@ importers:
         specifier: ^2.31.0
         version: 2.31.0
       mongoose:
-        specifier: ^9.13.2
-        version: 9.13.2
+        specifier: ^9.13.4
+        version: 9.13.4
       multer:
         specifier: ^2.5.0
         version: 2.5.0
@@ -342,8 +342,8 @@ packages:
     resolution: {integrity: sha512-i1ydyHrqcIxXkWh/uBmVkzCvIuq5yiK2ATndIe5XxKholrG/MTYP9xGYka4sQhrbIAgGjL2B6NOE7rFaiF3fXw==}
     engines: {node: '>=18'}
 
-  google-auth-library@11.3.4:
-    resolution: {integrity: sha512-RaYCDoeYIIFTRgH8hesSxqLrmtC2l+DB3cSCS/SN1TPGjI2VpPdJmF3bfRLUn8VvP/4I2Af9fsktw2f9SvVSVg==}
+  google-auth-library@11.4.0:
+    resolution: {integrity: sha512-srwp45k3yG3hyZhE/RphOhRyFO5bEW7uSKtDfJ8qBL76bgP7gRO16rFbXAF1yzltPPaPLzSG+irOCrtnMONiQg==}
     engines: {node: '>=22'}
 
   google-logging-utils@1.1.3:
@@ -513,8 +513,8 @@ packages:
       socks:
         optional: true
 
-  mongoose@9.13.2:
-    resolution: {integrity: sha512-feQdih/gpEsJmbsI/DkC8hHj6Fmh+HAh4ll7nezQx4eiKctKl8Yr6aQnDyQpsWDxCwbA3r/V5mr5vHEWfuwtqA==}
+  mongoose@9.13.4:
+    resolution: {integrity: sha512-i7SGOvBc6eFxO/aDwNH8LpxFDXqcYPsmcQYuZ65xvYW2n5HILHGjj9HRICzqa5S7eHN3aPdmY1dDP3feGMHGdw==}
     engines: {node: '>=20.19.0'}
 
   mpath@0.9.0:
@@ -1043,7 +1043,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  google-auth-library@11.3.4(supports-color@5.5.0):
+  google-auth-library@11.4.0(supports-color@5.5.0):
     dependencies:
       base64-js: 1.5.1
       ecdsa-sig-formatter: 1.0.11
@@ -1188,7 +1188,7 @@ snapshots:
       bson: 7.3.3
       mongodb-connection-string-url: 7.0.2
 
-  mongoose@9.13.2:
+  mongoose@9.13.4:
     dependencies:
       '@standard-schema/spec': 1.1.0
       kareem: 3.4.1
