@@ -35,6 +35,32 @@ export const assistantApi = {
     });
     return response.data?.data || response.data;
   },
+
+  /**
+   * Fetch all custom assistants belonging to the current user
+   */
+  async getAssistants() {
+    const response = await apiClient.get("/api/assistants");
+    return response.data?.data || response.data;
+  },
+
+  /**
+   * Create a new assistant agent
+   * @param {{ name: string, description?: string, avatar?: string, systemPrompt?: string, defaultModel?: string }} data
+   */
+  async createAssistant(data) {
+    const response = await apiClient.post("/api/assistants", data);
+    return response.data?.data || response.data;
+  },
+
+  /**
+   * Delete a custom assistant agent by ID
+   * @param {string} id
+   */
+  async deleteAssistant(id) {
+    const response = await apiClient.delete(`/api/assistants/${id}`);
+    return response.data?.data || response.data;
+  },
 };
 
 export default assistantApi;

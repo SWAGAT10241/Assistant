@@ -1,433 +1,449 @@
-import React from "react";
-import { Link, useNavigate } from "react-router-dom";
+import React, { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
 import {
+  ArrowRight,
+  GitBranch,
   Sparkles,
+  Code2,
+  PenLine,
+  Palette,
+  BarChart3,
+  Split,
+  Combine,
   Mic,
   ShieldCheck,
-  Zap,
-  Cpu,
-  Layers,
-  ArrowRight,
-  CheckCircle2,
-  Sliders,
-  Globe,
-  Radio,
-  Palette,
 } from "lucide-react";
-import { StringTilt, StringMagnetic, StringSpotlight } from "@fiddle-digital/string-tune";
-import useStringTune from "../hooks/useStringTune";
 import { useTheme } from "../hooks/useTheme";
 import ThemeToggle from "../components/common/ThemeToggle";
+import JellyMascot from "../components/common/JellyMascot";
 import { Button } from "../components/ui/button";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-} from "../components/ui/card";
+import { Card } from "../components/ui/card";
 import { Badge } from "../components/ui/badge";
-import { Separator } from "../components/ui/separator";
+import { cn } from "../lib/utils";
 
-import aiImg from "../assets/ai.gif";
-import userImg from "../assets/user.gif";
-import image1 from "../assets/image1.png";
-import image2 from "../assets/image2.png";
-import image3 from "../assets/image3.png";
-import image4 from "../assets/image4.png";
+const ROLES = [
+  {
+    id: "coder",
+    label: "Coder",
+    displayWord: "coder",
+    promptHint: "Make him a coder",
+    tagline: "Builds features, fixes bugs, and splits into frontend, API, and test agents.",
+    lightBg: "#9ce635",
+    darkBg: "#1b3306",
+    jellyMain: "#84cc16",
+    jellyDeep: "#3f6212",
+    jellyGlow: "rgba(132, 204, 22, 0.55)",
+    icon: Code2,
+  },
+  {
+    id: "writer",
+    label: "Writer",
+    displayWord: "writer",
+    promptHint: "Make him a writer",
+    tagline: "Drafts docs, blogs, scripts, and sharp emails—then edits itself cleanly.",
+    lightBg: "#ffe14d",
+    darkBg: "#332904",
+    jellyMain: "#facc15",
+    jellyDeep: "#a16207",
+    jellyGlow: "rgba(250, 204, 21, 0.55)",
+    icon: PenLine,
+  },
+  {
+    id: "designer",
+    label: "Designer",
+    displayWord: "designer",
+    promptHint: "Make him a designer",
+    tagline: "Shapes layouts, color systems, and bouncy motion that feel alive.",
+    lightBg: "#ff8cc6",
+    darkBg: "#360d22",
+    jellyMain: "#f472b6",
+    jellyDeep: "#9d174d",
+    jellyGlow: "rgba(244, 114, 182, 0.55)",
+    icon: Palette,
+  },
+  {
+    id: "analyst",
+    label: "Analyst",
+    displayWord: "analyst",
+    promptHint: "Make him an analyst",
+    tagline: "Breaks down research, metrics, and complex data into crisp summaries.",
+    lightBg: "#6ed8ff",
+    darkBg: "#062a3d",
+    jellyMain: "#38bdf8",
+    jellyDeep: "#0369a1",
+    jellyGlow: "rgba(56, 189, 248, 0.55)",
+    icon: BarChart3,
+  },
+];
+
+const SPLIT_STEPS = [
+  {
+    step: "01",
+    title: "Ask once in plain English",
+    description:
+      "Give a single voice or text command. The primary agent classifies your goal automatically.",
+    badge: "Planner",
+    color: "bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/30",
+  },
+  {
+    step: "02",
+    title: "Splits into specialized sub-agents",
+    description:
+      "Big jobs expand into collapsible sub-agent cards—showing objective, live status, and tool calls.",
+    badge: "Worker Team",
+    color: "bg-lime-500/15 text-lime-700 dark:text-lime-400 border-lime-500/30",
+  },
+  {
+    step: "03",
+    title: "Synthesizes one clean result",
+    description:
+      "Every worker reports back into the same thread so your workspace stays fast, organized, and searchable.",
+    badge: "Synthesizer",
+    color: "bg-pink-500/15 text-pink-600 dark:text-pink-400 border-pink-500/30",
+  },
+];
+
+function matchRoleFromInput(input) {
+  const lower = input.toLowerCase();
+  if (lower.includes("writ") || lower.includes("blog") || lower.includes("story") || lower.includes("pencil")) {
+    return "writer";
+  }
+  if (lower.includes("design") || lower.includes("ui") || lower.includes("art") || lower.includes("color")) {
+    return "designer";
+  }
+  if (lower.includes("analy") || lower.includes("data") || lower.includes("chart") || lower.includes("research")) {
+    return "analyst";
+  }
+  if (lower.includes("code") || lower.includes("dev") || lower.includes("build") || lower.includes("bug")) {
+    return "coder";
+  }
+  return null;
+}
 
 export function Landing() {
   const navigate = useNavigate();
-  const { isDark, toggleTheme } = useTheme();
+  const { isDark } = useTheme();
+  const [activeRoleId, setActiveRoleId] = useState("coder");
+  const [isSplit, setIsSplit] = useState(false);
+  const [promptValue, setPromptValue] = useState("");
 
-  // Initialize StringTune 3D tilt, magnetic hover, and spotlight effects
-  useStringTune([StringTilt, StringMagnetic, StringSpotlight], { fps: 60 });
+  const activeRole = useMemo(
+    () => ROLES.find((r) => r.id === activeRoleId) || ROLES[0],
+    [activeRoleId]
+  );
 
-  const features = [
-    {
-      icon: Mic,
-      title: "Voice-First Intelligence",
-      description:
-        "Real-time continuous speech recognition and vocal synthesis powered by browser Web Speech API and Gemini AI.",
-      badge: "Speech AI",
-    },
-    {
-      icon: Palette,
-      title: "Adaptive Dark & Light Themes",
-      description:
-        "Seamless toggle between Obsidian Dark and Crisp Slate Light themes with synchronized CSS design tokens.",
-      badge: "Dynamic Themes",
-    },
-    {
-      icon: Layers,
-      title: "3D Motion & Physics Engine",
-      description:
-        "Interactive 3D perspective tilt and magnetic cursor attractions built with StringTune for rich tactile feedback.",
-      badge: "StringTune 3D",
-    },
-    {
-      icon: ShieldCheck,
-      title: "Zero-Vulnerability Security",
-      description:
-        "Multi-tier rate limiters, recursive NoSQL and XSS sanitization, HSTS security headers, and zero dependency CVEs.",
-      badge: "Hardened API",
-    },
-    {
-      icon: Sliders,
-      title: "Customizable Personas",
-      description:
-        "Choose custom wake words, bespoke avatar portraits, and cloud-synced profile configurations.",
-      badge: "Personalization",
-    },
-    {
-      icon: Globe,
-      title: "System-Level Intent Dispatcher",
-      description:
-        "Directly opens search queries, YouTube streams, weather forecasts, and automation tasks on command.",
-      badge: "Automations",
-    },
-  ];
+  const heroBg = isDark ? activeRole.darkBg : activeRole.lightBg;
 
-  const avatarShowcase = [
-    { img: image1, name: "Nexus Prime", role: "Analytical Strategist" },
-    { img: image2, name: "Aura 7", role: "Creative Collaborator" },
-    { img: image3, name: "Cypher", role: "Dev & Code Copilot" },
-    { img: image4, name: "Valkyrie", role: "Productivity Commander" },
-  ];
+  const handlePromptSubmit = (e) => {
+    e.preventDefault();
+    const raw = promptValue.trim();
+    if (!raw) return;
+
+    if (raw.toLowerCase().includes("split") || raw.toLowerCase().includes("team")) {
+      setIsSplit(true);
+      setPromptValue("");
+      return;
+    }
+
+    const matched = matchRoleFromInput(raw);
+    if (matched) {
+      setActiveRoleId(matched);
+      setIsSplit(false);
+    } else {
+      // Cycle to next role for playful interaction
+      const idx = ROLES.findIndex((r) => r.id === activeRoleId);
+      setActiveRoleId(ROLES[(idx + 1) % ROLES.length].id);
+    }
+    setPromptValue("");
+  };
 
   return (
-    <div className="w-full min-h-screen bg-background text-foreground transition-colors duration-500 overflow-x-hidden selection:bg-primary/20">
-      {/* ------------------------------------------------------------- */}
-      {/* Navigation Header                                              */}
-      {/* ------------------------------------------------------------- */}
-      <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/80 backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-sm">
-              <Sparkles className="w-5 h-5" />
-            </div>
-            <span className="font-extrabold text-lg tracking-tight bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text">
+    <div className="min-h-screen w-full bg-background text-foreground overflow-x-hidden transition-colors duration-500">
+      {/* FULL-SCREEN JELLICO MORPHING HERO */}
+      <section
+        className="relative min-h-screen w-full flex flex-col transition-colors duration-700 ease-out overflow-hidden"
+        style={{ backgroundColor: heroBg }}
+      >
+        {/* Subtle glossy background bloom */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-45"
+          style={{
+            background: `radial-gradient(circle at 50% 48%, rgba(255,255,255,${isDark ? "0.14" : "0.52"}) 0%, transparent 62%)`,
+          }}
+        />
+
+        {/* Minimal Floating Pill Navbar */}
+        <header className="relative z-30 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/75 dark:bg-black/45 backdrop-blur-xl border border-white/60 dark:border-white/15 shadow-sm">
+            <span
+              className="w-5 h-5 rounded-full shadow-inner transition-colors duration-500"
+              style={{
+                background: `radial-gradient(circle at 30% 25%, #fff 0%, ${activeRole.jellyMain} 55%, ${activeRole.jellyDeep} 100%)`,
+              }}
+            />
+            <span className="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white">
               Virtual Assistant
             </span>
-            <Badge variant="outline" className="hidden sm:inline-flex text-[10px] font-mono py-0">
-              v1.2.0
-            </Badge>
           </div>
 
-          <div className="flex items-center gap-3">
-            <ThemeToggle />
-            <Link to="/signin">
-              <Button variant="ghost" size="sm" className="hidden sm:inline-flex font-medium">
-                Sign In
-              </Button>
-            </Link>
-            <Button
-              string="magnetic"
-              string-magnetic-strength="0.3"
-              variant="default"
-              size="sm"
-              onClick={() => navigate("/signup")}
-              className="rounded-xl shadow-md shadow-primary/20 font-semibold gap-1.5"
+          <nav className="hidden md:flex items-center gap-1 px-2 py-1.5 rounded-full bg-white/65 dark:bg-black/40 backdrop-blur-xl border border-white/60 dark:border-white/15 shadow-sm">
+            <a
+              href="#what-it-does"
+              className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-white/70 dark:hover:bg-white/10 transition-colors"
             >
-              <span>Get Started</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              What it does
+            </a>
+            <a
+              href="#how-it-splits"
+              className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-white/70 dark:hover:bg-white/10 transition-colors"
+            >
+              How it splits
+            </a>
+            <a
+              href="#roles"
+              className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-white/70 dark:hover:bg-white/10 transition-colors"
+            >
+              Roles
+            </a>
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Button
+              onClick={() => navigate("/signin")}
+              className="jelly-btn rounded-full h-9 px-4 bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200 text-xs font-bold shadow-lg cursor-pointer"
+            >
+              Get Started
             </Button>
           </div>
-        </div>
-      </header>
+        </header>
 
-      {/* ------------------------------------------------------------- */}
-      {/* Hero Section with Interactive 3D Perspective                  */}
-      {/* ------------------------------------------------------------- */}
-      <section className="relative px-6 pt-16 pb-24 md:pt-24 md:pb-32 max-w-7xl mx-auto flex flex-col items-center text-center">
-        {/* Glow ambient backdrops */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-primary/15 blur-[120px] rounded-full pointer-events-none -z-10" />
+        {/* Hero Centerpiece */}
+        <div className="relative z-20 flex-1 flex flex-col items-center justify-center px-4 sm:px-6 pt-8 pb-12 max-w-6xl mx-auto w-full">
+          {/* Headline */}
+          <div className="text-center max-w-2xl mx-auto space-y-3 mb-2">
+            <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-slate-950 dark:text-white leading-[1.03]">
+              What do you want your agent to be?
+            </h1>
+            <p className="text-sm sm:text-base font-medium text-slate-900/80 dark:text-white/80 max-w-lg mx-auto">
+              One AI agent that turns into whoever you need. For a big job, it splits into a whole team.
+            </p>
+          </div>
 
-        <Badge
-          variant="outline"
-          className="mb-6 px-3.5 py-1.5 rounded-full bg-card/60 backdrop-blur-md border-border/80 gap-2 shadow-sm animate-in fade-in duration-500"
-        >
-          <Radio className="w-3.5 h-3.5 text-primary animate-pulse" />
-          <span className="text-xs font-semibold text-foreground">
-            Next-Gen Voice AI Operating System
-          </span>
-        </Badge>
+          {/* Giant Display Role Typography + Draggable Glossy Jelly Mascot */}
+          <div className="relative w-full flex items-center justify-center my-2 sm:my-4">
+            <AnimatePresence mode="wait">
+              <motion.span
+                key={activeRole.displayWord}
+                initial={{ opacity: 0, scale: 0.85, y: 20 }}
+                animate={{ opacity: isDark ? 0.22 : 0.92, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 1.08, y: -15 }}
+                transition={{ type: "spring", stiffness: 220, damping: 18 }}
+                aria-hidden="true"
+                className="pointer-events-none select-none font-black tracking-tighter text-white lowercase leading-none text-[24vw] sm:text-[180px] lg:text-[220px] drop-shadow-[0_12px_30px_rgba(0,0,0,0.08)]"
+              >
+                {activeRole.displayWord}
+              </motion.span>
+            </AnimatePresence>
 
-        <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight max-w-4xl text-foreground leading-[1.1] mb-6">
-          Your Voice. Your Identity.{" "}
-          <span className="bg-gradient-to-r from-primary via-blue-500 to-cyan-400 bg-clip-text text-transparent">
-            Your Personal AI.
-          </span>
-        </h1>
-
-        <p className="text-base sm:text-xl text-muted-foreground max-w-2xl mb-10 leading-relaxed font-normal">
-          A voice-enabled assistant powered by Google Gemini, designed with pre-built{" "}
-          <strong className="text-foreground font-semibold">shadcn/ui</strong> primitives, physics-driven{" "}
-          <strong className="text-foreground font-semibold">StringTune 3D tilt</strong>, and adaptive dual themes.
-        </p>
-
-        <div className="flex flex-wrap items-center justify-center gap-4 mb-16">
-          <Button
-            string="magnetic"
-            string-magnetic-strength="0.3"
-            variant="default"
-            size="lg"
-            onClick={() => navigate("/signup")}
-            className="h-12 px-8 rounded-xl font-semibold shadow-xl shadow-primary/25 gap-2"
-          >
-            <Mic className="w-4 h-4" />
-            <span>Launch Assistant</span>
-          </Button>
-
-          <Button
-            string="magnetic"
-            string-magnetic-strength="0.3"
-            variant="outline"
-            size="lg"
-            onClick={toggleTheme}
-            className="h-12 px-6 rounded-xl font-medium gap-2"
-          >
-            <Palette className="w-4 h-4 text-primary" />
-            <span>Switch Theme ({isDark ? "Light" : "Dark"})</span>
-          </Button>
-        </div>
-
-        {/* ----------------------------------------------------------- */}
-        {/* Interactive 3D Hero Mockup Container                        */}
-        {/* ----------------------------------------------------------- */}
-        <div className="relative w-full max-w-4xl perspective-[1200px]">
-          {/* Main 3D Interactive Card */}
-          <Card
-            string="tilt"
-            string-tilt-max="14"
-            className="relative w-full rounded-3xl border-2 border-border/80 bg-card/85 backdrop-blur-2xl shadow-2xl p-6 sm:p-8 cursor-pointer overflow-hidden transition-all duration-300"
-          >
-            <div className="flex items-center justify-between pb-6 border-b border-border/60">
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-red-500/80" />
-                <span className="w-3 h-3 rounded-full bg-amber-500/80" />
-                <span className="w-3 h-3 rounded-full bg-emerald-500/80" />
-              </div>
-              <Badge variant="secondary" className="font-mono text-xs">
-                Status: Voice Interactive Active
-              </Badge>
+            <div className="absolute inset-0 flex items-center justify-center">
+              <JellyMascot
+                role={activeRole}
+                isSplit={isSplit}
+                onToggleSplit={() => setIsSplit((prev) => !prev)}
+              />
             </div>
+          </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center py-6">
-              {/* Left Column: 3D Assistant Portrait */}
-              <div className="flex flex-col items-center">
-                <div className="relative group">
-                  <div className="absolute -inset-2 rounded-2xl bg-primary/25 blur-xl group-hover:bg-primary/40 transition-all duration-500" />
-                  <div className="relative w-48 h-60 sm:w-56 sm:h-72 rounded-2xl overflow-hidden border-2 border-primary/50 shadow-xl bg-black/80">
-                    <img
-                      src={aiImg}
-                      alt="Assistant Portrait"
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute bottom-3 left-1/2 -translate-x-1/2">
-                      <Badge variant="outline" className="bg-background/90 backdrop-blur-md px-3 py-1 gap-2 shadow-md">
-                        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                        <span className="text-[11px] font-bold tracking-wide uppercase">Listening...</span>
-                      </Badge>
-                    </div>
-                  </div>
-                </div>
-              </div>
+          {/* Role Helper Text */}
+          <p className="text-xs font-semibold text-slate-900/75 dark:text-white/75 text-center max-w-md mb-4">
+            {activeRole.tagline} • <span className="underline underline-offset-2">Drag it or double-click to split</span>
+          </p>
 
-              {/* Right Column: Conversational Voice Stream */}
-              <div className="flex flex-col gap-4 text-left">
-                <div className="space-y-1">
-                  <h3 className="text-xl font-bold text-foreground">Interactive Audio Core</h3>
-                  <p className="text-xs text-muted-foreground">
-                    Try hovering and tilting the frame in 3D space with your mouse.
-                  </p>
-                </div>
+          {/* Interactive Role Morph Prompt Pill */}
+          <form
+            onSubmit={handlePromptSubmit}
+            className="w-full max-w-md flex items-center gap-2 p-1.5 rounded-full bg-white/80 dark:bg-black/50 backdrop-blur-xl border border-white/80 dark:border-white/15 shadow-xl"
+          >
+            <input
+              type="text"
+              value={promptValue}
+              onChange={(e) => setPromptValue(e.target.value)}
+              placeholder='Try "Make him a writer" or "split"'
+              className="flex-1 bg-transparent px-4 py-2 text-sm font-medium text-slate-900 dark:text-white placeholder:text-slate-600/75 dark:placeholder:text-slate-400 focus:outline-none"
+            />
+            <Button
+              type="submit"
+              className="jelly-btn rounded-full h-9 px-4 bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 text-xs font-bold gap-1 cursor-pointer shrink-0"
+            >
+              Morph
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Button>
+          </form>
 
-                <Card className="p-4 bg-background/60 border-border/60 rounded-xl space-y-1">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-primary">
-                    <Radio className="w-3.5 h-3.5" />
-                    <span>User Voice Command</span>
-                  </div>
-                  <p className="text-xs italic text-muted-foreground">
-                    "Open YouTube and play calming lo-fi music."
-                  </p>
-                </Card>
+          {/* Role Switcher Pills & Split Toggle */}
+          <div id="roles" className="mt-5 flex flex-wrap items-center justify-center gap-2">
+            {ROLES.map((role) => {
+              const Icon = role.icon;
+              const isActive = role.id === activeRoleId;
+              return (
+                <button
+                  key={role.id}
+                  type="button"
+                  onClick={() => setActiveRoleId(role.id)}
+                  className={cn(
+                    "jelly-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer",
+                    isActive
+                      ? "bg-slate-950 text-white border-slate-950 dark:bg-white dark:text-slate-950 dark:border-white shadow-md scale-105"
+                      : "bg-white/65 dark:bg-black/35 text-slate-900 dark:text-white border-white/70 dark:border-white/15 hover:bg-white/90 dark:hover:bg-black/55"
+                  )}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  {role.label}
+                </button>
+              );
+            })}
 
-                <Card className="p-4 bg-primary/10 border-primary/30 rounded-xl space-y-1">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
-                    <Sparkles className="w-3.5 h-3.5 text-primary" />
-                    <span>Assistant Intent Execution</span>
-                  </div>
-                  <p className="text-xs text-foreground font-medium">
-                    "Opening YouTube and playing lo-fi chill beats for focus."
-                  </p>
-                </Card>
+            <button
+              type="button"
+              onClick={() => setIsSplit((prev) => !prev)}
+              className={cn(
+                "jelly-btn inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer",
+                isSplit
+                  ? "bg-white text-slate-950 border-white shadow-lg"
+                  : "bg-slate-950/15 dark:bg-white/15 text-slate-950 dark:text-white border-slate-950/20 dark:border-white/25 hover:bg-slate-950/25"
+              )}
+            >
+              {isSplit ? (
+                <>
+                  <Combine className="w-3.5 h-3.5" />
+                  Merge Team
+                </>
+              ) : (
+                <>
+                  <Split className="w-3.5 h-3.5" />
+                  Split into Team
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      </section>
 
-                {/* Animated Waveform */}
-                <div className="flex items-center justify-center pt-2">
-                  <img src={userImg} alt="Voice waveform" className="h-10 opacity-70" />
-                </div>
-              </div>
+      {/* WHAT IT DOES */}
+      <section id="what-it-does" className="py-20 px-4 sm:px-6 max-w-6xl mx-auto">
+        <div className="text-center max-w-xl mx-auto space-y-2 mb-12">
+          <Badge variant="outline" className="rounded-full px-3 py-1 text-xs">
+            <Sparkles className="w-3 h-3 mr-1" /> Jellymorphism Workspace
+          </Badge>
+          <h2 className="text-3xl sm:text-4xl font-black tracking-tight">
+            One workspace. Every role.
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Built with React 19, Framer Motion spring physics, dual dark/light themes, and a hardened Express API backend.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <Card className="jelly-card p-6 rounded-3xl border-border/80 bg-card/80 backdrop-blur-md space-y-3">
+            <div className="w-11 h-11 rounded-2xl bg-lime-500/15 text-lime-700 dark:text-lime-400 flex items-center justify-center">
+              <GitBranch className="w-5 h-5" />
             </div>
+            <h3 className="text-lg font-bold">Live Sub-Agent Breakdown</h3>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              Every prompt splits into expandable cards showing Intent Classifier, Gemini Execution, and Response Synthesizer steps.
+            </p>
+          </Card>
+
+          <Card className="jelly-card p-6 rounded-3xl border-border/80 bg-card/80 backdrop-blur-md space-y-3">
+            <div className="w-11 h-11 rounded-2xl bg-pink-500/15 text-pink-600 dark:text-pink-400 flex items-center justify-center">
+              <Mic className="w-5 h-5" />
+            </div>
+            <h3 className="text-lg font-bold">Voice & Text Seamlessly</h3>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              Flip between the 3-panel multi-agent thread and full Voice Mode with one click inside your workspace.
+            </p>
+          </Card>
+
+          <Card className="jelly-card p-6 rounded-3xl border-border/80 bg-card/80 backdrop-blur-md space-y-3">
+            <div className="w-11 h-11 rounded-2xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center">
+              <ShieldCheck className="w-5 h-5" />
+            </div>
+            <h3 className="text-lg font-bold">Production-Hardened API</h3>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              Multi-tier rate limiters, NoSQL/XSS sanitization, strict CORS, HSTS headers, and zero-vulnerability dependencies.
+            </p>
           </Card>
         </div>
       </section>
 
-      <Separator />
-
-      {/* ------------------------------------------------------------- */}
-      {/* 3D Avatars Showcase Section                                   */}
-      {/* ------------------------------------------------------------- */}
-      <section className="py-20 px-6 max-w-7xl mx-auto text-center">
-        <Badge variant="outline" className="mb-4 px-3 py-1 text-xs font-medium">
-          Personalized Avatars
-        </Badge>
-        <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4">
-          Interactive 3D Persona Gallery
-        </h2>
-        <p className="text-muted-foreground text-sm sm:text-base max-w-xl mx-auto mb-12">
-          Each avatar card tilts in real-time 3D space with StringTune motion tracking.
-        </p>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 max-w-4xl mx-auto">
-          {avatarShowcase.map((avatar, idx) => (
-            <Card
-              key={idx}
-              string="tilt"
-              string-tilt-max="16"
-              className="group overflow-hidden rounded-2xl border border-border/80 bg-card/70 hover:border-primary/80 transition-all duration-300 hover:shadow-xl p-0 cursor-pointer"
-            >
-              <div className="aspect-[3/4] overflow-hidden bg-black/60 relative">
-                <img
-                  src={avatar.img}
-                  alt={avatar.name}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-90" />
-                <div className="absolute bottom-3 left-3 right-3 text-left">
-                  <p className="text-white text-sm font-bold">{avatar.name}</p>
-                  <p className="text-white/70 text-[10px] font-medium">{avatar.role}</p>
-                </div>
-              </div>
-            </Card>
-          ))}
-        </div>
-      </section>
-
-      <Separator />
-
-      {/* ------------------------------------------------------------- */}
-      {/* Features Grid Powered by shadcn Cards                         */}
-      {/* ------------------------------------------------------------- */}
-      <section className="py-20 px-6 max-w-7xl mx-auto">
-        <div className="text-center max-w-2xl mx-auto mb-16 space-y-3">
-          <Badge variant="outline" className="px-3 py-1 text-xs font-medium">
-            Full-Stack Architecture
-          </Badge>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">
-            Engineered for Precision & Fluidity
-          </h2>
-          <p className="text-muted-foreground text-sm sm:text-base">
-            Every layer from backend rate limiting to frontend shadcn components is architected for zero vulnerability and elite aesthetic appeal.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {features.map((item, idx) => {
-            const Icon = item.icon;
-            return (
-              <Card
-                key={idx}
-                string="tilt"
-                string-tilt-max="10"
-                className="rounded-2xl border border-border/70 bg-card/60 hover:bg-card/90 transition-all duration-200 hover:shadow-lg p-6 flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-                      <Icon className="w-5 h-5" />
-                    </div>
-                    <Badge variant="secondary" className="text-[11px] font-medium">
-                      {item.badge}
-                    </Badge>
-                  </div>
-                  <CardTitle className="text-lg font-bold mb-2">{item.title}</CardTitle>
-                  <CardDescription className="text-sm leading-relaxed">
-                    {item.description}
-                  </CardDescription>
-                </div>
-              </Card>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* ------------------------------------------------------------- */}
-      {/* Call to Action Banner                                         */}
-      {/* ------------------------------------------------------------- */}
-      <section className="py-16 px-6 max-w-5xl mx-auto">
-        <Card
-          string="tilt"
-          string-tilt-max="8"
-          className="rounded-3xl border-2 border-primary/30 bg-gradient-to-r from-card/90 via-primary/5 to-card/90 p-8 sm:p-12 text-center shadow-2xl relative overflow-hidden"
-        >
-          <div className="max-w-2xl mx-auto space-y-4">
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
-              Ready to meet your Virtual Assistant?
+      {/* HOW IT SPLITS */}
+      <section id="how-it-splits" className="py-16 px-4 sm:px-6 bg-muted/30 border-y border-border/60">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center max-w-xl mx-auto space-y-2 mb-12">
+            <h2 className="text-3xl sm:text-4xl font-black tracking-tight">
+              How it splits into a team
             </h2>
-            <p className="text-muted-foreground text-sm sm:text-base">
-              Set up your custom persona, choose your wake word, and command your system with voice intelligence.
+            <p className="text-sm text-muted-foreground">
+              Simple questions stay instant. Complex jobs automatically fan out across focused sub-agents.
             </p>
-            <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
-              <Button
-                string="magnetic"
-                string-magnetic-strength="0.3"
-                variant="default"
-                size="lg"
-                onClick={() => navigate("/signup")}
-                className="rounded-xl px-8 h-12 font-semibold shadow-lg shadow-primary/25 gap-2"
-              >
-                <Zap className="w-4 h-4" />
-                <span>Create Free Account</span>
-              </Button>
-              <Link to="/signin">
-                <Button variant="outline" size="lg" className="rounded-xl h-12 px-6">
-                  Sign In to Dashboard
-                </Button>
-              </Link>
-            </div>
           </div>
-        </Card>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {SPLIT_STEPS.map((item) => (
+              <Card
+                key={item.step}
+                className="jelly-card p-6 rounded-3xl border-border/80 bg-card space-y-4"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-3xl font-black text-muted-foreground/30 font-mono">
+                    {item.step}
+                  </span>
+                  <Badge variant="outline" className={cn("rounded-full text-[11px]", item.color)}>
+                    {item.badge}
+                  </Badge>
+                </div>
+                <h3 className="text-lg font-bold">{item.title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  {item.description}
+                </p>
+              </Card>
+            ))}
+          </div>
+        </div>
       </section>
 
-      {/* ------------------------------------------------------------- */}
-      {/* Footer                                                        */}
-      {/* ------------------------------------------------------------- */}
-      <footer className="border-t border-border/60 py-8 px-6 bg-card/30">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-          <div className="flex items-center gap-2 font-medium">
-            <Sparkles className="w-4 h-4 text-primary" />
-            <span>Virtual Assistant AI Operating System</span>
-          </div>
-          <div className="flex items-center gap-6">
-            <Link to="/signin" className="hover:text-foreground transition-colors">
-              Sign In
-            </Link>
-            <Link to="/signup" className="hover:text-foreground transition-colors">
-              Register
-            </Link>
-            <a
-              href="https://github.com/SWAGAT10241/Assistant"
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-foreground transition-colors"
+      {/* FINAL CTA */}
+      <section className="py-20 px-4 sm:px-6 text-center">
+        <div className="max-w-2xl mx-auto space-y-5">
+          <h2 className="text-3xl sm:text-5xl font-black tracking-tight">
+            Ready to launch your agent team?
+          </h2>
+          <p className="text-sm sm:text-base text-muted-foreground">
+            Create an account to customize your mascot, spawn sub-agent threads, and switch effortlessly between dark and light themes.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <Button
+              size="lg"
+              onClick={() => navigate("/signup")}
+              className="jelly-btn jelly-color-flow rounded-full h-12 px-7 text-sm font-bold text-white border-0 shadow-xl cursor-pointer gap-2"
             >
-              GitHub
-            </a>
+              Launch Workspace
+              <ArrowRight className="w-4 h-4" />
+            </Button>
+            <Button
+              size="lg"
+              variant="outline"
+              onClick={() => navigate("/signin")}
+              className="jelly-btn rounded-full h-12 px-7 text-sm font-bold cursor-pointer"
+            >
+              Sign In
+            </Button>
           </div>
-          <p>© {new Date().getFullYear()} Swagat Sourav Dhar. MIT License.</p>
         </div>
-      </footer>
+      </section>
     </div>
   );
 }
